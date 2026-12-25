@@ -1,0 +1,50 @@
+name: Kite
+options: { bundleIdPrefix: app.kite.personal, deploymentTarget: { iOS: "27.0" } }
+settings: { SWIFT_VERSION: "5.0", MARKETING_VERSION: "0.1", CURRENT_PROJECT_VERSION: "1", TARGETED_DEVICE_FAMILY: "1", GENERATE_INFOPLIST_FILE: YES }
+packages: { KiteCore: { path: ../KiteCore } }
+targets:
+  Kite:
+    type: application
+    platform: iOS
+    sources: [Sources, Shared, ../design/logo/final/Kite.icon]
+    dependencies:
+      - { package: KiteCore, products: [KiteCore, KiteVoice, KiteSim] }
+      - target: KiteWidget
+    settings:
+      ASSETCATALOG_COMPILER_APPICON_NAME: Kite
+      INFOPLIST_KEY_UILaunchScreen_Generation: YES
+      INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+      INFOPLIST_KEY_NSSupportsLiveActivities: YES
+      INFOPLIST_KEY_NSMicrophoneUsageDescription: Kite listens for what you'd like it to do.
+    info:
+      path: build/Kite-Info.plist
+      properties:
+        UIBackgroundModes: [audio]
+        NSAppTransportSecurity: { NSAllowsLocalNetworking: true }
+  KiteWidget:
+    type: app-extension
+    platform: iOS
+    sources: [Widget, Shared]
+    dependencies: [{ package: KiteCore, product: KiteCore }]
+    settings: { PRODUCT_BUNDLE_IDENTIFIER: app.kite.personal.Kite.Widget }
+    info:
+      path: build/KiteWidget-Info.plist
+      properties:
+        CFBundleDisplayName: Kite
+        NSExtension: { NSExtensionPointIdentifier: com.apple.widgetkit-extension }
+  PracticeChat:
+    type: application
+    platform: iOS
+    sources: [PracticeChat]
+    settings: { INFOPLIST_KEY_UILaunchScreen_Generation: YES, INFOPLIST_KEY_CFBundleDisplayName: Practice Chat }
+  KiteUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies: [target: Kite]
+schemes:
+  Kite:
+    build: { targets: { Kite: all } }
+    test: { targets: [KiteUITests] }
+  PracticeChat:
+    build: { targets: { PracticeChat: all } }
